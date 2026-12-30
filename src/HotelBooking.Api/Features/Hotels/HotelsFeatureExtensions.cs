@@ -12,6 +12,14 @@ public static class HotelsFeatureExtensions
         // отримував би порожній словник і дані губилися б.
         services.AddSingleton<IHotelService, InMemoryHotelService>();
 
+        services.AddOutputCache(options =>
+        {
+            options.AddPolicy(HotelOutputCache.PolicyName, policy =>
+                policy.Expire(HotelOutputCache.Duration)
+                    .SetVaryByQuery("*")
+                    .Tag(HotelOutputCache.Tag));
+        });
+
         return services;
     }
 }
