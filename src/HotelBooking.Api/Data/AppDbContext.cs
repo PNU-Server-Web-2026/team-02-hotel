@@ -1,3 +1,4 @@
+using HotelBooking.Api.Features.Rooms;
 using Microsoft.EntityFrameworkCore;
 
 namespace HotelBooking.Api.Data;
@@ -7,6 +8,8 @@ namespace HotelBooking.Api.Data;
 /// </summary>
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    public DbSet<Room> Rooms => Set<Room>();
+
     // Сутності (DbSet<T>) додаються в задачах, наприклад:
     // public DbSet<Hotel> Hotels => Set<Hotel>();
 

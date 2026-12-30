@@ -134,3 +134,19 @@ erDiagram
 Довжини `Guest.Email` (256) і `Guest.Phone` (16 = «+» і до 15 цифр за E.164), а також
 унікальність `Amenity.Name` у задачах не задані явно — це пропозиції, які варто погодити
 в рев'ю.
+
+## Що вже є в базі після задачі #19
+
+Міграція `AddRoom` створює таблицю `Rooms`:
+
+| Стовпець | Тип у PostgreSQL | Обмеження |
+|---|---|---|
+| `Id` | `integer`, identity | PK |
+| `Number` | `varchar(10)` | NOT NULL |
+| `Type` | `varchar(20)` | NOT NULL, рядок: Single, Double, Suite, Family |
+| `Capacity` | `integer` | NOT NULL, від 1 до 8 |
+| `PricePerNight` | `numeric(10,2)` | NOT NULL, більше 0 |
+| `Floor` | `integer` | NOT NULL, від -2 до 100 |
+
+`HotelId` і унікальність номера в межах готелю на діаграмі вище — цільова модель.
+У цій задачі їх ще немає: сутності `Hotel` в коді немає, зв'язок додає задача #30.
