@@ -36,6 +36,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseOutputCache();
 app.MapHealthFeature();
 app.MapControllers();
 

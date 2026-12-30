@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace HotelBooking.Api.Features.Hotels;
 
@@ -7,10 +8,11 @@ namespace HotelBooking.Api.Features.Hotels;
 /// </summary>
 [ApiController]
 [Route("api/hotels")]
-public class HotelsController(IHotelService hotels) : ControllerBase
+public class HotelsController(IHotelService hotels, IOutputCacheStore cache) : ControllerBase
 {
     /// <summary>GET /api/hotels — список усіх готелів.</summary>
     [HttpGet]
+    [OutputCache(PolicyName = HotelOutputCache.PolicyName)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<HotelResponse>>> GetAll(CancellationToken cancellationToken)
     {
@@ -40,6 +42,7 @@ public class HotelsController(IHotelService hotels) : ControllerBase
         CreateHotelRequest request, CancellationToken cancellationToken)
     {
         var hotel = await hotels.CreateAsync(request, cancellationToken);
+        await cache.EvictByTagAsync(HotelOutputCache.Tag, cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = hotel.Id }, hotel);
     }
 
@@ -51,6 +54,11 @@ public class HotelsController(IHotelService hotels) : ControllerBase
         int id, UpdateHotelRequest request, CancellationToken cancellationToken)
     {
         var updated = await hotels.UpdateAsync(id, request, cancellationToken);
+        if (updated)
+        {
+            await cache.EvictByTagAsync(HotelOutputCache.Tag, cancellationToken);
+        }
+
         return updated ? NoContent() : NotFound();
     }
 
@@ -61,6 +69,11 @@ public class HotelsController(IHotelService hotels) : ControllerBase
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         var deleted = await hotels.DeleteAsync(id, cancellationToken);
+        if (deleted)
+        {
+            await cache.EvictByTagAsync(HotelOutputCache.Tag, cancellationToken);
+        }
+
         return deleted ? NoContent() : NotFound();
     }
 }
